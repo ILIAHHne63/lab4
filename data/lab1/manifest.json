@@ -1,0 +1,243 @@
+{
+  "models": {
+    "spring": {
+      "inputs": [
+        "x",
+        "v_x"
+      ],
+      "outputs": [
+        "a_x = -omega^2*x - 2*zeta*omega*v_x"
+      ],
+      "ablation": "Отключить член затухания, положив zeta = 0."
+    },
+    "pendulum": {
+      "inputs": [
+        "theta",
+        "v_theta"
+      ],
+      "outputs": [
+        "a_theta = -omega_0^2*sin(theta) - gamma*v_theta"
+      ],
+      "ablation": "Отключить член затухания, положив gamma = 0."
+    },
+    "elastic_pendulum": {
+      "inputs": [
+        "x",
+        "z",
+        "v_x",
+        "v_z"
+      ],
+      "auxiliaries": [
+        "rho = sqrt(x^2 + z^2)"
+      ],
+      "outputs": [
+        "a_x = -omega_s^2*(rho-l_0)*x/rho - gamma*v_x",
+        "a_z = -omega_s^2*(rho-l_0)*z/rho - gamma*v_z - g"
+      ],
+      "ablation": "Отключить затухание, положив gamma = 0. Данные наблюдаются в плоскости xz."
+    },
+    "wilberforce": {
+      "inputs": [
+        "z",
+        "theta",
+        "v_z",
+        "v_theta"
+      ],
+      "outputs": [
+        "a_z = -omega_z^2*z - b_z*theta - gamma*v_z",
+        "a_theta = -omega_theta^2*theta - b_theta*z - gamma*v_theta"
+      ],
+      "ablation": "Отключить связь, положив b_z = b_theta = 0."
+    }
+  },
+  "records": [
+    {
+      "id": "spring_science",
+      "model": "spring",
+      "kind": "physical_measurement",
+      "files": [
+        {
+          "path": "raw/invar_datasets.zip",
+          "url": "https://www.science.org/doi/suppl/10.1126/science.1165893/suppl_file/invar_datasets.zip",
+          "sha256": "9794ee02f45403f87b739cc235a046bd424a73b8222067165f66463cef57be59",
+          "rows": 870,
+          "available": true,
+          "zip_member": "real_linear_a_1.txt"
+        }
+      ],
+      "available": true,
+      "preprocessing": "Готовые производные авторов. Порядок полей: опыт, время, положение или угол, ускорение, скорость."
+    },
+    {
+      "id": "pendulum_science",
+      "model": "pendulum",
+      "kind": "physical_measurement",
+      "files": [
+        {
+          "path": "raw/invar_datasets.zip",
+          "url": "https://www.science.org/doi/suppl/10.1126/science.1165893/suppl_file/invar_datasets.zip",
+          "sha256": "9794ee02f45403f87b739cc235a046bd424a73b8222067165f66463cef57be59",
+          "rows": 556,
+          "available": true,
+          "zip_member": "real_pend_a_1.txt"
+        }
+      ],
+      "available": true,
+      "preprocessing": "Готовые производные авторов. Порядок полей: опыт, время, положение или угол, ускорение, скорость."
+    },
+    {
+      "id": "pendulum_toronto",
+      "model": "pendulum",
+      "kind": "physical_measurement",
+      "files": [
+        {
+          "path": "raw/positions.csv",
+          "url": "https://raw.githubusercontent.com/supreme-gg-gg/pendulum-tracking/57f311732447a97d0d0a276bd93f67670b2de298/sample/positions.csv",
+          "sha256": "f1fe8d272fc478fcf42a6b34ae47be781ac85d4a09cff2f136b56bba80138748",
+          "rows": 248,
+          "available": true
+        }
+      ],
+      "available": true,
+      "preprocessing": "Координаты или углы. Скорости и ускорения нужно вычислить по времени внутри каждой части разбиения."
+    },
+    {
+      "id": "elastic_400g",
+      "model": "elastic_pendulum",
+      "kind": "physical_measurement",
+      "files": [
+        {
+          "path": "raw/elastic_m400g.csv",
+          "url": "https://raw.githubusercontent.com/edwardwawrzynek/elastic_pendulum/7ac1f6b13a17c01caa36b06f4c0266e578259da7/data/m400g/track.csv",
+          "sha256": "2b35167b867e5f91ce9932217666159f57b2dd247a77285aad71df478c04697d",
+          "rows": 734,
+          "available": true
+        }
+      ],
+      "available": true,
+      "preprocessing": "Координаты или углы. Скорости и ускорения нужно вычислить по времени внутри каждой части разбиения."
+    },
+    {
+      "id": "elastic_500g",
+      "model": "elastic_pendulum",
+      "kind": "physical_measurement",
+      "files": [
+        {
+          "path": "raw/elastic_m500g.csv",
+          "url": "https://raw.githubusercontent.com/edwardwawrzynek/elastic_pendulum/7ac1f6b13a17c01caa36b06f4c0266e578259da7/data/m500g/track.csv",
+          "sha256": "f5b096b29989e699fdf6c93b7f5aba92b6dbea53e7e5cf5ce4af660fc9ef6420",
+          "rows": 593,
+          "available": true
+        }
+      ],
+      "available": true,
+      "preprocessing": "Координаты или углы. Скорости и ускорения нужно вычислить по времени внутри каждой части разбиения."
+    },
+    {
+      "id": "elastic_700g",
+      "model": "elastic_pendulum",
+      "kind": "physical_measurement",
+      "files": [
+        {
+          "path": "raw/elastic_m700g.csv",
+          "url": "https://raw.githubusercontent.com/edwardwawrzynek/elastic_pendulum/7ac1f6b13a17c01caa36b06f4c0266e578259da7/data/m700g/track.csv",
+          "sha256": "057012d1ef1fd22fd594297ff7550faa597209889b1cfaba8a917b343fd4e1c3",
+          "rows": 522,
+          "available": true
+        }
+      ],
+      "available": true,
+      "preprocessing": "Координаты или углы. Скорости и ускорения нужно вычислить по времени внутри каждой части разбиения."
+    },
+    {
+      "id": "elastic_900g",
+      "model": "elastic_pendulum",
+      "kind": "physical_measurement",
+      "files": [
+        {
+          "path": "raw/elastic_m900g.csv",
+          "url": "https://raw.githubusercontent.com/edwardwawrzynek/elastic_pendulum/7ac1f6b13a17c01caa36b06f4c0266e578259da7/data/m900g/track.csv",
+          "sha256": "510685e3cb39b2bb251d84279e479fa919c1337fa1ffa7e69ff82a10471f5093",
+          "rows": 664,
+          "available": true
+        }
+      ],
+      "available": true,
+      "preprocessing": "Координаты или углы. Скорости и ускорения нужно вычислить по времени внутри каждой части разбиения."
+    },
+    {
+      "id": "elastic_1000g",
+      "model": "elastic_pendulum",
+      "kind": "physical_measurement",
+      "files": [
+        {
+          "path": "raw/elastic_m1000g.csv",
+          "url": "https://raw.githubusercontent.com/edwardwawrzynek/elastic_pendulum/7ac1f6b13a17c01caa36b06f4c0266e578259da7/data/m1000g/track.csv",
+          "sha256": "08cf1ed3d56ebb9aec700e8b7aadec1bddb036015c113d5501ff37d284a24eaa",
+          "rows": 579,
+          "available": true
+        }
+      ],
+      "available": true,
+      "preprocessing": "Координаты или углы. Скорости и ускорения нужно вычислить по времени внутри каждой части разбиения."
+    },
+    {
+      "id": "wilberforce_video",
+      "model": "wilberforce",
+      "kind": "physical_measurement",
+      "files": [
+        {
+          "path": "raw/wilberforce_z_data.csv",
+          "url": "https://raw.githubusercontent.com/emarinhojr/wilberforce_pendulum_plots/56edfda3eedfd0c99d37da6f1a84fcaeb9c8a515/z_data.csv",
+          "sha256": "3b2bb3a8d150219cce2c636b83f12aea2675c0a9c959d0a67687c8713c046582",
+          "rows": 375,
+          "available": true
+        },
+        {
+          "path": "raw/wilberforce_theta_data.csv",
+          "url": "https://raw.githubusercontent.com/emarinhojr/wilberforce_pendulum_plots/56edfda3eedfd0c99d37da6f1a84fcaeb9c8a515/theta_data.csv",
+          "sha256": "7f6cc0ebca8be6b10147dfd451c57e4fe08315e9c7cda00e80b67eccae3855a2",
+          "rows": 373,
+          "available": true
+        }
+      ],
+      "available": true,
+      "preprocessing": "Координаты или углы. Скорости и ускорения нужно вычислить по времени внутри каждой части разбиения.",
+      "matched_video_frames": 373
+    },
+    {
+      "id": "wilberforce_phone_bat1",
+      "model": "wilberforce",
+      "kind": "physical_measurement",
+      "files": [
+        {
+          "path": "raw/wilberforce_bat1.csv",
+          "url": "https://raw.githubusercontent.com/RodrigoGarciaTejera/WilberforcePendulum/34f24dfe1766f549b1f1b6a1f01d11949816e326/bat1.csv",
+          "sha256": "cea2bd2d9312945dd9296b263e1759d0093906318b19868e9e3548699c13d1ed",
+          "rows": 1588,
+          "available": true,
+          "first_sample_timestamp": "2020-06-05 21:54:39:774"
+        }
+      ],
+      "available": true,
+      "preprocessing": "Исходные измерения ускорения и гироскопа. Для X,Y ещё нужна реконструкция состояния."
+    },
+    {
+      "id": "wilberforce_phone_bat2",
+      "model": "wilberforce",
+      "kind": "physical_measurement",
+      "files": [
+        {
+          "path": "raw/wilberforce_bat2.csv",
+          "url": "https://raw.githubusercontent.com/RodrigoGarciaTejera/WilberforcePendulum/34f24dfe1766f549b1f1b6a1f01d11949816e326/bat2.csv",
+          "sha256": "898aac635c2fc2954b347a7e7b0cc39af141060d5f834d918c9757868b6a552d",
+          "rows": 2620,
+          "available": true,
+          "first_sample_timestamp": "2020-06-05 22:08:28:196"
+        }
+      ],
+      "available": true,
+      "preprocessing": "Исходные измерения ускорения и гироскопа. Для X,Y ещё нужна реконструкция состояния."
+    }
+  ]
+}

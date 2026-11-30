@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЛР4 · Как U-Net строит граф</title>
+<style>
+:root { color-scheme: light dark; --bg:#f5f7fb; --paper:#fff; --ink:#17243a; --muted:#52617a; --line:#d0daea; --soft:#ecf4ff; --accent:#1455a0; }
+@media (prefers-color-scheme:dark) {
+  :root { --bg:#121a29; --paper:#1a2538; --ink:#eff5ff; --muted:#b9c8dc; --line:#425471; --soft:#233b58; --accent:#a6d0ff; }
+}
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.58 system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+main { max-width:920px; margin:auto; padding:clamp(16px,4vw,44px); }
+h1,h2,h3 { line-height:1.2; }
+h1 { font-size:clamp(28px,5vw,44px); margin:.25em 0; }
+h2 { margin:0 0 .65em; font-size:1.45rem; }
+h3 { font-size:1.08rem; }
+p { margin:.65em 0; }
+.kicker,.note { color:var(--muted); }
+.kicker { font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+section { margin-top:1.3rem; padding:clamp(14px,3vw,26px); background:var(--paper); border:1px solid var(--line); border-radius:14px; }
+.flow { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin:1rem 0; }
+.flow span,.formula { background:var(--soft); border-radius:8px; padding:.45rem .7rem; }
+.flow b { color:var(--accent); }
+.formula,code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+.formula { overflow-wrap:anywhere; }
+.columns { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 320px),1fr)); gap:1.2rem; align-items:start; }
+.table-wrap { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+th,td { border-bottom:1px solid var(--line); padding:.38rem .55rem; text-align:left; }
+.matrix th,.matrix td { text-align:center; }
+.matrix th:first-child { text-align:left; white-space:nowrap; }
+.active { color:var(--accent); background:var(--soft); font-weight:700; }
+details { border-top:1px solid var(--line); padding:.72rem 0; }
+summary { cursor:pointer; font-weight:650; }
+svg { display:block; width:100%; max-width:500px; margin:auto; color:var(--ink); }
+svg rect { fill:var(--soft); stroke:var(--line); }
+svg text { fill:currentColor; font:16px system-ui,sans-serif; text-anchor:middle; dominant-baseline:middle; }
+svg path.arrow { fill:none; stroke:var(--muted); stroke-width:2; marker-end:url(#tip); }
+.steps { padding-left:1.2rem; }
+.steps li + li { margin-top:.5rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="kicker">ЛР4 · Вариант 11 · U-Net</div>
+    <h1>Как из таблицы получается граф</h1>
+    <p>Учебный пример <code>control</code>. Два наблюдаемых выхода описываются формулами
+      <strong>f = w₀(x + y)</strong> и <strong>g = w₁(x + y)²</strong>.</p>
+  </header>
+  <section aria-labelledby="input">
+    <h2 id="input">Что получает U-Net</h2>
+    <div class="columns">
+      <div class="table-wrap">
+        <table aria-label="Иллюстративные наблюдения без шума">
+          <thead><tr><th>x</th><th>y</th><th>f</th><th>g</th></tr></thead>
+          <tbody>
+            <tr><td>0.2</td><td>0.3</td><td>0.85</td><td>−0.20</td></tr>
+            <tr><td>−0.4</td><td>0.1</td><td>−0.51</td><td>−0.072</td></tr>
+            <tr><td>0.6</td><td>0.2</td><td>1.36</td><td>−0.512</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Иллюстративные наблюдения без шума при w₀ = 1.7 и w₁ = −0.8.</p>
+      </div>
+      <p>На вход U-Net идут признаки всей таблицы и тензор текущего частичного графа. В начале доступны вершины x и y. Измеренные f и g входят в статистики таблицы. В графе они обозначают выходы, формулы которых нужно построить.</p>
+    </div>
+    <div class="flow" aria-label="Поток данных на одном шаге">
+      <span>Признаки таблицы + текущий граф</span><b aria-hidden="true">→</b>
+      <span>U-Net</span><b aria-hidden="true">→</b><span>Операция → аргумент 1 → аргумент 2</span>
+      <b aria-hidden="true">→</b><span>Новая строка смежности</span>
+    </div>
+  </section>
+  <section aria-labelledby="build">
+    <h2 id="build">Как строится смежность</h2>
+    <details open>
+      <summary>Шаг 1 · n₁ = ADD(x, y)</summary>
+      <p>Выбрали ADD, затем x и y. Строка новой вершины n₁ получает две отметки. В столбцах записаны источники рёбер.</p>
+      <table class="matrix" aria-label="Новая строка первого шага">
+        <thead><tr><th scope="col">Строка n₁</th><th scope="col">x</th><th scope="col">y</th></tr></thead>
+        <tbody><tr><th scope="row">Канал аргумента 1</th><td class="active">1</td><td>0</td></tr>
+        <tr><th scope="row">Канал аргумента 2</th><td>0</td><td class="active">1</td></tr></tbody>
+      </table>
+    </details>
+    <details>
+      <summary>Шаг 2 · n₂ = SQUARE(n₁)</summary>
+      <p>В обновлённом графе n₁ уже доступна. Выбираем SQUARE и n₁. В строке n₂, столбце n₁ ставим 1 в канале единственного аргумента. На каждом шаге маска допускает ссылки на существующие вершины.</p>
+    </details>
+    <details>
+      <summary>После STOP · выходы и места коэффициентов</summary>
+      <p>Выбираем n₁ как корень f и n₂ как корень g. Выбираем поставить w₀ перед f и w₁ перед g. Это создаёт два узла умножения m₀ и m₁. Значения коэффициентов появятся после МНК.</p>
+    </details>
+    <div class="columns">
+      <figure style="margin:0">
+        <svg viewBox="0 0 400 222" role="img" aria-labelledby="graph-title">
+          <title id="graph-title">Итоговый граф control с двумя общими для входов ветками</title>
+          <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path fill="currentColor" d="M0 0L10 5L0 10Z"/></marker></defs>
+          <path class="arrow" d="M55 50L92 70"/><path class="arrow" d="M55 110L92 80"/>
+          <path class="arrow" d="M168 75H240"/><path class="arrow" d="M130 93V145"/>
+          <path class="arrow" d="M267 35V56"/><path class="arrow" d="M296 75H339"/>
+          <path class="arrow" d="M188 163H240"/><path class="arrow" d="M267 204V182"/>
+          <path class="arrow" d="M296 163H339"/>
+          <rect x="15" y="32" width="40" height="36" rx="7"/><text x="35" y="50">x</text>
+          <rect x="15" y="92" width="40" height="36" rx="7"/><text x="35" y="110">y</text>
+          <rect x="92" y="57" width="76" height="36" rx="7"/><text x="130" y="75">n₁ · +</text>
+          <rect x="72" y="145" width="116" height="36" rx="7"/><text x="130" y="163">n₂ · квадрат</text>
+          <rect x="247" y="5" width="40" height="30" rx="7"/><text x="267" y="20">w₀</text>
+          <rect x="247" y="204" width="40" height="17" rx="5"/><text x="267" y="212">w₁</text>
+          <rect x="240" y="57" width="56" height="36" rx="7"/><text x="268" y="75">m₀ · ×</text>
+          <rect x="240" y="145" width="56" height="36" rx="7"/><text x="268" y="163">m₁ · ×</text>
+          <rect x="339" y="57" width="40" height="36" rx="7"/><text x="359" y="75">f</text>
+          <rect x="339" y="145" width="40" height="36" rx="7"/><text x="359" y="163">g</text>
+        </svg>
+      </figure>
+      <div class="table-wrap">
+        <table class="matrix" aria-label="Активные строки и столбцы итоговой двоичной смежности">
+          <thead><tr><th scope="col">Куда / откуда</th><th>x</th><th>y</th><th>w₀</th><th>w₁</th><th>n₁</th><th>n₂</th><th>m₀</th><th>m₁</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">n₁</th><td class="active">1</td><td class="active">1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><th scope="row">n₂</th><td>0</td><td>0</td><td>0</td><td>0</td><td class="active">1</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><th scope="row">m₀</th><td>0</td><td>0</td><td class="active">1</td><td>0</td><td class="active">1</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><th scope="row">m₁</th><td>0</td><td>0</td><td>0</td><td class="active">1</td><td>0</td><td class="active">1</td><td>0</td><td>0</td></tr>
+            <tr><th scope="row">f</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="active">1</td><td>0</td></tr>
+            <tr><th scope="row">g</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="active">1</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Двоичная смежность, показаны строки и столбцы с рёбрами. Порты аргументов хранятся в отдельных каналах.</p>
+      </div>
+    </div>
+  </section>
+  <section aria-labelledby="ce">
+    <h2 id="ce">Кросс-энтропия по эталонным действиям</h2>
+    <p>На обучающем проходе даём сети префикс эталонного графа. Для первого шага возьмём такие условные вероятности.</p>
+    <table>
+      <thead><tr><th>Правильное решение</th><th>Вероятность</th><th>Вклад</th></tr></thead>
+      <tbody>
+        <tr><td>Операция ADD</td><td>0.70</td><td>−ln 0.70</td></tr>
+        <tr><td>Аргумент x после ADD</td><td>0.60</td><td>−ln 0.60</td></tr>
+        <tr><td>Аргумент y после ADD и x</td><td>0.80</td><td>−ln 0.80</td></tr>
+      </tbody>
+    </table>
+    <p class="formula">CE первого шага = −ln(0.70 × 0.60 × 0.80) ≈ 1.09</p>
+    <p>В полном проходе складываем вклады по операциям, аргументам, STOP, выходам и местам параметров, затем делим на число размеченных решений. У SQUARE один аргумент.</p>
+  </section>
+  <section aria-labelledby="score">
+    <h2 id="score">Оценка самостоятельно построенного графа</h2>
+    <p>Во втором проходе сеть сама принимает все решения по исходной таблице и своему частичному графу. После завершения считаем три критерия.</p>
+    <ol class="steps">
+      <li><strong>Точность.</strong> Подбираем коэффициенты МНК на части наблюдений и считаем нормированную MSE на другой части.</li>
+      <li><strong>Сложность.</strong> Считаем рёбра. У показанного графа их 9, включая рёбра от коэффициентов и к выходам.</li>
+      <li><strong>Устойчивость.</strong> Фиксируем граф. Зануляем столбец y, сохраняя наблюдаемые f и g. Повторяем МНК на парных блоках до и после зануления. KL считаем по общим определимым коэффициентам. В задаче Навье–Стокса зануляем pₓ и pᵧ.</li>
+    </ol>
+    <p class="formula">J(G) = λ₁ · NMSE + λ₂ · число рёбер + λ₃ · KL</p>
+    <p class="formula">Лосс обучения = CE + γ · L<sub>REINFORCE</sub>, награда R = −J(G)</p>
+    <p>REINFORCE использует логарифмы вероятностей всех выбранных действий и награду за готовый граф.</p>
+  </section>
+  <section aria-labelledby="audit">
+    <h2 id="audit">Проверка удаления после прогноза</h2>
+    <p>Проверим необходимость квадрата. В ветке g заменяем n₂ на n₁, получая g = w₁(x + y). Заново подбираем коэффициенты, сравниваем NMSE, KL на общих определимых весах и число рёбер. Изменение <strong>ΔJ = J после правки − J исходного прогноза</strong> записываем в отчёт. Эта проверка выполняется отдельно от обучения.</p>
+  </section>
+</main>
+</body>
+</html>
