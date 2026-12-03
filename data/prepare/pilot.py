@@ -14,7 +14,7 @@ from lab3_core.lab2_reference.model import derivative
 from lab3_core.symbolic_graph import OPS, ExpressionGraph, GraphSpec, reference_graph
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 SPLITS = ("train", "validation", "test")
 STARTER_SPEC = HeadsSpec(coefficient_count=2, max_ops=30)
 CYLINDER_RUN = ROOT / "lab3/results/kaggle_20261113_205409"

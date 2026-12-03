@@ -1,0 +1,770 @@
+[
+  {
+    "name": "t01_ns2d_spectral",
+    "topic": 1,
+    "kind": "simulation",
+    "inputs": [
+      "omega_adv",
+      "omega_lap"
+    ],
+    "outputs": [
+      "omega_t"
+    ],
+    "parameter_names": [
+      "nu"
+    ],
+    "zero_columns": [
+      16
+    ],
+    "graph": {
+      "nodes": [
+        [
+          "SCALE",
+          17,
+          62
+        ],
+        [
+          "SUB",
+          67,
+          16
+        ]
+      ],
+      "roots": [
+        68
+      ]
+    },
+    "title": "01 · Навье–Стокс 2D — спектральный расчёт",
+    "description": "Баланс завихренности без внешней силы. Тест на отдельной траектории.",
+    "group": "lab1",
+    "normalize_context": true
+  },
+  {
+    "name": "t02_ns3d_taylor_green",
+    "topic": 2,
+    "kind": "simulation",
+    "inputs": [
+      "vort_adv_x",
+      "vort_adv_y",
+      "vort_adv_z",
+      "vort_stretch_x",
+      "vort_stretch_y",
+      "vort_stretch_z",
+      "vort_lap_x",
+      "vort_lap_y",
+      "vort_lap_z"
+    ],
+    "outputs": [
+      "omega_x_t",
+      "omega_y_t",
+      "omega_z_t"
+    ],
+    "parameter_names": [
+      "nu"
+    ],
+    "zero_columns": [
+      54,
+      55,
+      56
+    ],
+    "graph": {
+      "nodes": [
+        [
+          "SCALE",
+          57,
+          62
+        ],
+        [
+          "ADD",
+          67,
+          54
+        ],
+        [
+          "SUB",
+          68,
+          51
+        ],
+        [
+          "SCALE",
+          58,
+          62
+        ],
+        [
+          "ADD",
+          70,
+          55
+        ],
+        [
+          "SUB",
+          71,
+          52
+        ],
+        [
+          "SCALE",
+          59,
+          62
+        ],
+        [
+          "ADD",
+          73,
+          56
+        ],
+        [
+          "SUB",
+          74,
+          53
+        ],
+        [
+          "ID",
+          69,
+          -1
+        ],
+        [
+          "ID",
+          72,
+          -1
+        ],
+        [
+          "ID",
+          75,
+          -1
+        ]
+      ],
+      "roots": [
+        76,
+        77,
+        78
+      ]
+    },
+    "title": "02 · Баланс завихренности 3D — вихрь Тейлора–Грина",
+    "description": "Численный вихрь. Три выхода, адвекция, растяжение и диффузия.",
+    "group": "lab1",
+    "normalize_context": true
+  },
+  {
+    "name": "t03_maxwell_plane_waves",
+    "topic": 3,
+    "kind": "analytic",
+    "inputs": [
+      "curl_h",
+      "curl_e"
+    ],
+    "outputs": [
+      "e_t",
+      "h_t"
+    ],
+    "parameter_names": [],
+    "zero_columns": [
+      29
+    ],
+    "graph": {
+      "nodes": [
+        [
+          "NEG",
+          29,
+          -1
+        ],
+        [
+          "ID",
+          28,
+          -1
+        ],
+        [
+          "ID",
+          67,
+          -1
+        ]
+      ],
+      "roots": [
+        68,
+        69
+      ]
+    },
+    "title": "03 · Частотный Максвелл — три плоские волны",
+    "description": "Аналитические поля в вакууме. Роторы вычислены на пространственной сетке.",
+    "group": "lab1",
+    "normalize_context": true
+  },
+  {
+    "name": "t04_maxwell_yee_steps",
+    "topic": 4,
+    "kind": "simulation",
+    "inputs": [
+      "curl_h",
+      "curl_e"
+    ],
+    "outputs": [
+      "e_t",
+      "h_t"
+    ],
+    "parameter_names": [
+      "inverse_epsilon"
+    ],
+    "zero_columns": [
+      29
+    ],
+    "graph": {
+      "nodes": [
+        [
+          "SCALE",
+          28,
+          62
+        ],
+        [
+          "NEG",
+          29,
+          -1
+        ]
+      ],
+      "roots": [
+        67,
+        68
+      ]
+    },
+    "title": "04 · Временной Максвелл — соседние шаги Yee",
+    "description": "Воспроизведены две траектории PDEArena. Тест на отдельной траектории.",
+    "group": "lab1",
+    "normalize_context": true
+  },
+  {
+    "name": "t05_spring_measurement",
+    "topic": 5,
+    "kind": "measurement",
+    "inputs": [
+      "q",
+      "q_t"
+    ],
+    "outputs": [
+      "q_tt"
+    ],
+    "parameter_names": [
+      "k1",
+      "damping"
+    ],
+    "zero_columns": [
+      15
+    ],
+    "graph": {
+      "nodes": [
+        [
+          "SCALE",
+          14,
+          62
+        ],
+        [
+          "SCALE",
+          15,
+          63
+        ],
+        [
+          "ADD",
+          67,
+          68
+        ]
+      ],
+      "roots": [
+        69
+      ]
+    },
+    "title": "ЛР1 · 05 · Пружина с затуханием — тележка",
+    "description": "Положение, скорость и ускорение из измерений тележки.",
+    "group": "lab1",
+    "normalize_context": true
+  },
+  {
+    "name": "t06_rlc_measurement",
+    "topic": 6,
+    "kind": "measurement",
+    "inputs": [
+      "omega_tau",
+      "omega_scaled"
+    ],
+    "outputs": [
+      "z_re",
+      "z_im"
+    ],
+    "parameter_names": [
+      "R0",
+      "R1",
+      "L_scaled"
+    ],
+    "zero_columns": [
+      31
+    ],
+    "graph": {
+      "nodes": [
+        [
+          "SCALE",
+          61,
+          62
+        ],
+        [
+          "MUL",
+          30,
+          30
+        ],
+        [
+          "ADD",
+          61,
+          68
+        ],
+        [
+          "DIV",
+          61,
+          69
+        ],
+        [
+          "SCALE",
+          70,
+          63
+        ],
+        [
+          "ADD",
+          67,
+          71
+        ],
+        [
+          "SCALE",
+          31,
+          64
+        ],
+        [
+          "MUL",
+          30,
+          30
+        ],
+        [
+          "ADD",
+          61,
+          74
+        ],
+        [
+          "DIV",
+          30,
+          75
+        ],
+        [
+          "SCALE",
+          76,
+          63
+        ],
+        [
+          "SUB",
+          73,
+          77
+        ],
+        [
+          "ID",
+          72,
+          -1
+        ],
+        [
+          "ID",
+          78,
+          -1
+        ]
+      ],
+      "roots": [
+        79,
+        80
+      ]
+    },
+    "calibration": {
+      "tau_train_only_s": 0.0004860324368568858
+    },
+    "title": "ЛР1 · 06 · RLC-цепь — спектр импеданса",
+    "description": "Измеренный комплексный импеданс. Постоянная времени калибруется на train.",
+    "group": "lab1",
+    "normalize_context": true
+  },
+  {
+    "name": "t07_yeoh_measurement",
+    "topic": 7,
+    "kind": "measurement",
+    "inputs": [
+      "yeoh_1",
+      "yeoh_2",
+      "yeoh_3"
+    ],
+    "outputs": [
+      "stress"
+    ],
+    "parameter_names": [
+      "C10",
+      "C20",
+      "C30"
+    ],
+    "zero_columns": [
+      34
+    ],
+    "graph": {
+      "nodes": [
+        [
+          "SCALE",
+          32,
+          62
+        ],
+        [
+          "SCALE",
+          33,
+          63
+        ],
+        [
+          "ADD",
+          67,
+          68
+        ],
+        [
+          "SCALE",
+          34,
+          64
+        ],
+        [
+          "ADD",
+          69,
+          70
+        ]
+      ],
+      "roots": [
+        71
+      ]
+    },
+    "title": "ЛР1 · 07 · Гиперупругость Йео — данные Treloar",
+    "description": "Измеренные деформации и напряжения в трёх режимах нагрузки.",
+    "group": "lab1",
+    "normalize_context": true
+  },
+  {
+    "name": "t08_single_wave",
+    "topic": 8,
+    "kind": "analytic",
+    "inputs": [
+      "wave_xx",
+      "wave_yy",
+      "wave_zz"
+    ],
+    "outputs": [
+      "wave_tt"
+    ],
+    "parameter_names": [
+      "c2"
+    ],
+    "zero_columns": [
+      37
+    ],
+    "graph": {
+      "nodes": [
+        [
+          "ADD",
+          35,
+          36
+        ],
+        [
+          "ADD",
+          67,
+          37
+        ],
+        [
+          "SCALE",
+          68,
+          62
+        ]
+      ],
+      "roots": [
+        69
+      ]
+    },
+    "title": "ЛР1 · 08 · Волновое уравнение — одна мода",
+    "description": "Аналитическая волна. Пространственные производные пропорциональны на этой моде.",
+    "group": "lab1",
+    "normalize_context": true
+  },
+  {
+    "name": "t09_pendulum_measurement",
+    "topic": 9,
+    "kind": "measurement",
+    "inputs": [
+      "q",
+      "q_t"
+    ],
+    "outputs": [
+      "q_tt"
+    ],
+    "parameter_names": [
+      "gravity",
+      "damping"
+    ],
+    "zero_columns": [
+      15
+    ],
+    "graph": {
+      "nodes": [
+        [
+          "SIN",
+          14,
+          -1
+        ],
+        [
+          "SCALE",
+          67,
+          62
+        ],
+        [
+          "SCALE",
+          15,
+          63
+        ],
+        [
+          "ADD",
+          68,
+          69
+        ]
+      ],
+      "roots": [
+        70
+      ]
+    },
+    "title": "09 · Маятник с затуханием — Schmidt и Lipson",
+    "description": "Измеренный угол и производные из архива авторов. В графе синус — отдельная операция.",
+    "group": "lab1",
+    "normalize_context": true
+  },
+  {
+    "name": "t10_acoustic_averaged",
+    "topic": 10,
+    "kind": "simulation",
+    "inputs": [
+      "bulk",
+      "flux_x",
+      "flux_y"
+    ],
+    "outputs": [
+      "acoustic_tt"
+    ],
+    "parameter_names": [],
+    "zero_columns": [
+      42
+    ],
+    "graph": {
+      "nodes": [
+        [
+          "ADD",
+          41,
+          42
+        ],
+        [
+          "MUL",
+          40,
+          67
+        ]
+      ],
+      "roots": [
+        68
+      ]
+    },
+    "title": "10 · Акустический лабиринт — усреднённый баланс",
+    "description": "Давление и карты среды The Well. Тест на отдельной траектории.",
+    "group": "lab1",
+    "normalize_context": true
+  },
+  {
+    "name": "t11_euler_eos_published",
+    "topic": 11,
+    "kind": "simulation",
+    "inputs": [
+      "rho",
+      "momentum_x",
+      "momentum_y",
+      "energy"
+    ],
+    "outputs": [
+      "pressure"
+    ],
+    "parameter_names": [
+      "gamma_minus_one"
+    ],
+    "zero_columns": [
+      49
+    ],
+    "graph": {
+      "nodes": [
+        [
+          "MUL",
+          48,
+          48
+        ],
+        [
+          "MUL",
+          49,
+          49
+        ],
+        [
+          "ADD",
+          67,
+          68
+        ],
+        [
+          "ADD",
+          47,
+          47
+        ],
+        [
+          "DIV",
+          69,
+          70
+        ],
+        [
+          "SUB",
+          50,
+          71
+        ],
+        [
+          "SCALE",
+          72,
+          62
+        ]
+      ],
+      "roots": [
+        73
+      ]
+    },
+    "title": "ЛР1 · 11 · Уравнение состояния Эйлера",
+    "description": "Поля численной симуляции The Well. Восстанавливаем уравнение состояния.",
+    "group": "lab1",
+    "normalize_context": true
+  },
+  {
+    "name": "t01_vorticity",
+    "topic": 1,
+    "kind": "synthetic",
+    "inputs": [
+      "omega_adv",
+      "omega_lap",
+      "curl_force"
+    ],
+    "outputs": [
+      "omega_t"
+    ],
+    "parameter_names": [
+      "nu"
+    ],
+    "zero_columns": [
+      18
+    ],
+    "graph": {
+      "nodes": [
+        [
+          "SCALE",
+          17,
+          62
+        ],
+        [
+          "ADD",
+          67,
+          18
+        ],
+        [
+          "SUB",
+          68,
+          16
+        ]
+      ],
+      "roots": [
+        69
+      ]
+    },
+    "title": "Синтетика · 01 · Баланс завихренности с силой",
+    "description": "Независимые синтетические члены баланса с известным источником.",
+    "group": "controls",
+    "normalize_context": true
+  },
+  {
+    "name": "t05_spring",
+    "topic": 5,
+    "kind": "synthetic",
+    "inputs": [
+      "q",
+      "q_t"
+    ],
+    "outputs": [
+      "q_tt"
+    ],
+    "parameter_names": [
+      "k1",
+      "damping"
+    ],
+    "zero_columns": [
+      15
+    ],
+    "graph": {
+      "nodes": [
+        [
+          "SCALE",
+          14,
+          62
+        ],
+        [
+          "SCALE",
+          15,
+          63
+        ],
+        [
+          "ADD",
+          67,
+          68
+        ]
+      ],
+      "roots": [
+        69
+      ]
+    },
+    "title": "Синтетика · 02 · Пружина с известными коэффициентами",
+    "description": "Аналитическая траектория с известными коэффициентами пружины и затухания.",
+    "group": "controls",
+    "normalize_context": true
+  },
+  {
+    "name": "t08_wave",
+    "topic": 8,
+    "kind": "synthetic",
+    "inputs": [
+      "wave_xx",
+      "wave_yy",
+      "wave_zz"
+    ],
+    "outputs": [
+      "wave_tt"
+    ],
+    "parameter_names": [
+      "c2"
+    ],
+    "zero_columns": [
+      37
+    ],
+    "graph": {
+      "nodes": [
+        [
+          "ADD",
+          35,
+          36
+        ],
+        [
+          "ADD",
+          67,
+          37
+        ],
+        [
+          "SCALE",
+          68,
+          62
+        ]
+      ],
+      "roots": [
+        69
+      ]
+    },
+    "title": "Синтетика · 03 · Волновое поле из трёх мод",
+    "description": "Три волны с разными направлениями, чтобы различать пространственные члены.",
+    "group": "controls",
+    "normalize_context": true
+  }
+]

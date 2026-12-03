@@ -8,15 +8,31 @@ import numpy as np
 INPUTS = (
     "u", "v", "u_x", "u_y", "v_x", "v_y", "u_xx", "u_yy", "v_xx", "v_yy",
     "p_x", "p_y", "x", "y", "q", "q_t",
+    "omega_adv", "omega_lap", "curl_force",
+    "adv_x", "adv_y", "adv_z", "p_z", "lap_u", "lap_v", "lap_w",
+    "em_real", "em_imag", "curl_h", "curl_e",
+    "omega_tau", "omega_scaled",
+    "yeoh_1", "yeoh_2", "yeoh_3",
+    "wave_xx", "wave_yy", "wave_zz", "mode_rate", "mode_lap",
+    "bulk", "flux_x", "flux_y", "mass_div", "momentum_x_div",
+    "momentum_y_div", "energy_div", "rho", "momentum_x", "momentum_y", "energy",
+    "vort_adv_x", "vort_adv_y", "vort_adv_z", "vort_stretch_x", "vort_stretch_y",
+    "vort_stretch_z", "vort_lap_x", "vort_lap_y", "vort_lap_z",
 )
-OUTPUTS = ("u_t", "v_t", "f", "g", "q_tt")
+OUTPUTS = (
+    "u_t", "v_t", "f", "g", "q_tt", "omega_t", "w_t", "em_lap_real",
+    "em_lap_imag", "e_t", "h_t", "z_re", "z_im", "stress", "wave_tt",
+    "mode_tt", "acoustic_tt", "rho_t", "momentum_x_t", "momentum_y_t",
+    "energy_t", "pressure",
+    "omega_x_t", "omega_y_t", "omega_z_t",
+)
 COLUMNS = INPUTS + OUTPUTS
 CONSTANTS = ("0", "1")
 PARAMETERS = tuple(f"w{i}" for i in range(5))
 SOURCES = INPUTS + CONSTANTS + PARAMETERS
 WEIGHT_START = len(INPUTS) + len(CONSTANTS)
 NODE_START = len(SOURCES)
-OPS = ("ADD", "SUB", "MUL", "DIV", "LOG", "SQUARE", "NEG", "ID", "SCALE", "STOP")
+OPS = ("ADD", "SUB", "MUL", "DIV", "LOG", "SQUARE", "NEG", "ID", "SCALE", "SIN", "STOP")
 BINARY = {"ADD", "SUB", "MUL", "DIV", "SCALE"}
 
 
@@ -77,18 +93,19 @@ class Graph:
                 symbol = dict(ADD="+", SUB="−", MUL="×", DIV="/", SCALE="×")[op]
                 expr[i] = f"({x} {symbol} {y})"
             else:
-                expr[i] = dict(ID=x, NEG=f"−({x})", LOG=f"log({x})", SQUARE=f"({x})²")[op]
+                expr[i] = dict(ID=x, NEG=f"−({x})", LOG=f"log({x})",
+                               SQUARE=f"({x})²", SIN=f"sin({x})")[op]
             if len(expr[i]) > 360:
                 expr[i] = f"{expr[i][:340]}…"
         return [f"{name} = {expr[root]}" for name, root in zip(output_names, self.roots)]
 
-    def design(self, table):
-        """Evaluate offset/design with each active weight set to zero and one."""
+    def design_result(self, table):
+        """Return the linear design or the reason this graph cannot be evaluated."""
         live = self.live()
         columns = table[:, :len(INPUTS)]
         for i in live & set(range(len(INPUTS))):
             if not np.isfinite(columns[:, i]).all():
-                raise ValueError(f"Недоступный вход {INPUTS[i]}")
+                return None, f"Недоступный вход {INPUTS[i]}"
         weights = self.coefficient_ids()
         k = len(weights)
         values = {i: columns[:, i, None] for i in live if i < len(INPUTS)}
@@ -96,30 +113,46 @@ class Graph:
         values[len(INPUTS) + 1] = np.ones((len(table), 1))
         for j, w in enumerate(weights, 1):
             values[WEIGHT_START + w] = np.eye(k + 1)[j][None, :]
-        with np.errstate(over="raise", divide="raise", invalid="raise"):
+        with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
             for i, (op, a, b) in enumerate(self.nodes, NODE_START):
                 if i not in live:
                     continue
                 x, y = values[a], values.get(b)
-                if op == "ADD": z = x + y
-                elif op == "SUB": z = x - y
-                elif op in {"MUL", "SCALE"}: z = x * y
+                if op == "ADD":
+                    z = x + y
+                elif op == "SUB":
+                    z = x - y
+                elif op in {"MUL", "SCALE"}:
+                    z = x * y
                 elif op == "DIV":
                     if np.any(np.abs(y) < 1e-10):
-                        raise ValueError("Деление на малое число")
+                        return None, "Деление на малое число"
                     z = x / y
                 elif op == "LOG":
                     if np.any(x <= 0):
-                        raise ValueError("LOG вне области определения")
+                        return None, "LOG вне области определения"
                     z = np.log(x)
-                elif op == "SQUARE": z = x ** 2
-                elif op == "NEG": z = -x
-                else: z = x
+                elif op == "SQUARE":
+                    z = x ** 2
+                elif op == "SIN":
+                    z = np.sin(x)
+                elif op == "NEG":
+                    z = -x
+                else:
+                    z = x
+                if not np.isfinite(z).all():
+                    return None, "Нечисловой результат графа"
                 values[i] = z
         stacked = np.stack([np.broadcast_to(values[r], (len(table), k + 1)) for r in self.roots], axis=1)
-        if not np.isfinite(stacked).all():
-            raise ValueError("Нечисловой результат графа")
-        return stacked[..., 0], stacked[..., 1:] - stacked[..., :1], weights
+        design = stacked[..., 0], stacked[..., 1:] - stacked[..., :1], weights
+        return design, None
+
+    def design(self, table):
+        """Design for a known reference graph during data preparation."""
+        design, reason = self.design_result(table)
+        if reason:
+            raise ValueError(reason)
+        return design
 
     def bypass_additive_branch(self, node, retain):
         """Replace one ADD or SUB by its retained left or right argument."""

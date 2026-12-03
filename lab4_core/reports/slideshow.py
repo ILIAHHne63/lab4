@@ -2,7 +2,15 @@
 
 import json
 
-from lab4.graph import INPUTS, PARAMETERS, Graph
+from lab4_core.network.graph import INPUTS, PARAMETERS, Graph
+
+SOURCE_LABELS = {
+    "measurement": "Измерения",
+    "simulation": "Численная симуляция",
+    "analytic": "Аналитические данные",
+    "synthetic": "Синтетические данные",
+    "pilot": "Пилотная задача",
+}
 
 
 def _panel(graph, case):
@@ -20,14 +28,33 @@ def _panel(graph, case):
     }
 
 
+def _task(case):
+    name = case["name"]
+    params = case["parameter_names"]
+    return dict(name=name, title=case.get("title", name),
+                source=SOURCE_LABELS.get(case.get("kind"), ""),
+                description=case.get("description", ""), measured=case["inputs"],
+                outputs=case["outputs"], parameters=params,
+                intervention=[INPUTS[i] for i in case["zero_columns"]],
+                masked=sorted(set(INPUTS) - set(case["inputs"])) + list(PARAMETERS[len(params):]),
+                reference=_panel(case["reference"], case), runs={})
+
+
+def _write_board(path, tasks, modes=(), interval_ms=2000):
+    payload = json.dumps(dict(tasks=tasks, inputs=INPUTS, modes=modes, interval=interval_ms),
+                         ensure_ascii=False).replace("<", r"\u003c")
+    path.write_text(_PAGE.replace("__DATA__", payload), encoding="utf-8")
+    return path
+
+
+def write_reference_board(cases, path):
+    """Write the task browser using only metadata and reference graphs."""
+    return _write_board(path, [_task(case) for case in cases])
+
+
 def write_slideshow(cases, directory, modes, interval_ms=2000):
-    tasks = {}
+    tasks = {case["name"]: _task(case) for case in cases}
     cases_by_name = {case["name"]: case for case in cases}
-    for case in cases:
-        name, params = case["name"], case["parameter_names"]
-        tasks[name] = dict(name=name, measured=case["inputs"], outputs=case["outputs"], parameters=params,
-                           masked=sorted(set(INPUTS) - set(case["inputs"])) + list(PARAMETERS[len(params):]),
-                           reference=_panel(case["reference"], case), runs={})
     for mode in modes:
         folder = directory / mode
         records = sorted((json.loads(path.read_text()) for path in (folder / "evolution").glob("step_*.json")),
@@ -48,11 +75,7 @@ def write_slideshow(cases, directory, modes, interval_ms=2000):
     tasks = [task for task in tasks.values() if task["runs"]]
     if not tasks:
         raise ValueError("Нет снимков для слайд-шоу")
-    payload = json.dumps(dict(tasks=tasks, inputs=INPUTS, modes=modes, interval=interval_ms),
-                         ensure_ascii=False).replace("<", r"\u003c")
-    path = directory / "dashboard.html"
-    path.write_text(_PAGE.replace("__DATA__", payload), encoding="utf-8")
-    return path
+    return _write_board(directory / "dashboard.html", tasks, modes, interval_ms)
 
 
 _PAGE = r"""<!doctype html>
@@ -75,6 +98,10 @@ border:1px solid #afbed2; border-radius:6px}
 button {cursor:pointer}
 input[type=range] {min-width:80px; flex:1}
 .panels {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+.reference-only .run-only {display:none}
+.reference-only .panels {grid-template-columns:minmax(0,1fr)}
+.reference-only #reference svg {max-width:950px}
+select {max-width: min(100%, 560px)}
 .diagram {overflow:auto; max-height:620px}
 svg {display:block; width:100%; min-width:320px}
 pre {white-space:pre-wrap; overflow-wrap:anywhere; padding:8px; background:#f5f8fc; font-size:12px}
@@ -87,25 +114,26 @@ tr.selected {background:#e2eefb}
 </style>
 </head>
 <body><main>
-<h1>Эволюция графа</h1>
+<h1 id="heading">Эволюция графа</h1>
 <div class="controls">
-<label>Режим <select id="mode"></select></label>
+<label class="run-only">Режим <select id="mode"></select></label>
 <label>Задача <select id="task"></select></label>
 <label>Вид <select id="view">
 <option value="all" selected>Смежность · все вершины</option>
 <option value="matrix">Смежность · активные</option><option value="graph">Граф</option></select></label>
-<button id="prev" aria-label="Предыдущий кадр">←</button>
-<button id="play"></button>
-<button id="next" aria-label="Следующий кадр">→</button>
-<input id="frame" type="range" min="0" value="0" aria-label="Кадр">
-<span id="counter"></span>
+<button id="prev" class="run-only" aria-label="Предыдущий кадр">←</button>
+<button id="play" class="run-only"></button>
+<button id="next" class="run-only" aria-label="Следующий кадр">→</button>
+<input id="frame" class="run-only" type="range" min="0" value="0" aria-label="Кадр">
+<span id="counter" class="run-only"></span>
 </div>
-<table>
+<p id="source" class="hint"></p>
+<table class="run-only">
 <thead><tr><th>Режим</th><th>Шаг</th><th>D</th><th>MSE (val)</th><th>Рёбра</th><th>KL</th><th>MSE (test)</th></tr></thead>
 <tbody id="comparison"></tbody>
 </table>
 <div class="panels">
-<section class="panel">
+<section class="panel run-only">
 <h2 id="step"></h2><p id="distance" class="hint"></p>
 <div id="prediction" class="diagram"></div><pre id="predictionFormula"></pre>
 <p id="used" class="hint"></p>
@@ -130,10 +158,13 @@ const SVG = (parent, tag, attributes = {}, label = "") => {
   parent.append(node);
   return node;
 };
-const labels = {cylinder_wake: "Навье–Стокс · цилиндр", control: "Контрольная задача",
-  mixed_polynomial: "Смешанный полином", damped_spring: "Пружина с затуханием",
-  duffing_spring: "Нелинейная пружина · Дуффинг"};
-for (const [i, task] of tasks.entries()) el("task").add(new Option(labels[task.name] || task.name, i));
+for (const [i, task] of tasks.entries()) el("task").add(new Option(task.title, i));
+const referenceOnly = modes.length === 0;
+if (referenceOnly) {
+  document.querySelector("main").classList.add("reference-only");
+  el("heading").textContent = "Эталонные графы коллекции";
+  el("view").value = "graph";
+}
 const modeNames = {ce: "Только CE", hybrid: "CE + REINFORCE", rl: "Только REINFORCE"};
 const selectedTask = () => tasks[Number(el("task").value)];
 const selectedRun = () => selectedTask().runs[el("mode").value];
@@ -236,8 +267,18 @@ function selectModes() {
 }
 function render(refreshReference = false) {
   const task = selectedTask();
-  const frames = selectedRun().frames;
   const view = el("view").value;
+  if (refreshReference) {
+    el("source").textContent = [task.source, task.description].filter(Boolean).join(" · ");
+    draw("reference", task.reference, task, view);
+    el("availability").textContent = "Входы: " + task.measured.join(", ") +
+      ". Параметры: " + (task.parameters.join(", ") || "нет") +
+      ". Зануляемые столбцы: " + (task.intervention.join(", ") || "нет") + ".";
+    el("legend").textContent = view === "graph" ? "Синий — вход, охра — параметр, фиолетовый — выход."
+      : "Столбец — источник, строка — получатель. Коричневые подписи отмечают замаскированные входы и слоты. Фиолетовая линия отделяет выходы.";
+  }
+  if (referenceOnly) return;
+  const frames = selectedRun().frames;
   const current = frames[frame];
   el("step").textContent = current.step === 0 ? "Прогноз до обучения · шаг 0" : "Прогноз · шаг " + current.step;
   const m = current.metrics;
@@ -248,15 +289,8 @@ function render(refreshReference = false) {
   el("frame").value = frame;
   el("counter").textContent = (frame + 1) + " / " + frames.length;
   draw("prediction", current, task, view);
-  if (refreshReference) {
-    draw("reference", task.reference, task, view);
-    drawComparison(task);
-  }
+  if (refreshReference) drawComparison(task);
   el("used").textContent = "Входы в активном графе: " + (current.used.join(", ") || "нет") + ".";
-  el("availability").textContent = "Разрешённые входы: " + task.measured.join(", ") +
-    ". Подбираемые параметры: " + (task.parameters.join(", ") || "нет") + ".";
-  el("legend").textContent = view === "graph" ? "Синий — измеренный вход, жёлтый — параметр, фиолетовый — выход."
-    : "Столбец — источник, строка — получатель. Коричневые подписи отмечают замаскированные входы и слоты. Фиолетовая линия отделяет выходы.";
 }
 function advance(delta) {
   const n = selectedRun().frames.length;
@@ -278,9 +312,9 @@ el("mode").onchange = () => {
   render(true);
 };
 el("view").onchange = () => render(true);
-selectModes();
+if (!referenceOnly) selectModes();
 render(true);
-setPlayback(true);
+if (!referenceOnly) setPlayback(true);
 </script>
 </body></html>
 """

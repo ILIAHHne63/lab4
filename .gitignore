@@ -6,3 +6,4 @@ __pycache__/
 .ruff_cache/
 lab4_masked_20*
 lab4_20*
+runs/

@@ -1,0 +1,535 @@
+{
+  "records": [
+    {
+      "topic": 1,
+      "file": "01_taylor_green.npz",
+      "kind": "analytic",
+      "source": "https://github.com/papayiv/NavieStocks_project/blob/66eb7bc73cd802a3249c058ad69fc59a95fbd807/data_PDEload.py",
+      "selection": "Local regeneration of load_taylor_green velocities, nu=0.01; separate from PDEBench.",
+      "size_bytes": 209041,
+      "sha256": "97807282e14a7b710a1cb48aeb0dc73ea9df943609d2d72685c2aea144f219ff",
+      "arrays": {
+        "x": {
+          "shape": [
+            64
+          ],
+          "dtype": "float64"
+        },
+        "y": {
+          "shape": [
+            64
+          ],
+          "dtype": "float64"
+        },
+        "t": {
+          "shape": [
+            40
+          ],
+          "dtype": "float64"
+        },
+        "u": {
+          "shape": [
+            40,
+            64,
+            64
+          ],
+          "dtype": "float32"
+        },
+        "v": {
+          "shape": [
+            40,
+            64,
+            64
+          ],
+          "dtype": "float32"
+        },
+        "nu_reference": {
+          "shape": [],
+          "dtype": "float64"
+        }
+      }
+    },
+    {
+      "topic": 2,
+      "file": "02_wind_turbine.npz",
+      "kind": "measurement",
+      "source": "https://doi.org/10.18710/SX0ZQT",
+      "selection": "Case 1L crop by Chessmatus, commit 378f53ba643946c77a8ec62c28f0ce7b8c3bc0fe.",
+      "size_bytes": 23850470,
+      "sha256": "8721b3e5fb3311f665685f546a2160606ad0048fb35e6439fd6691005288df89",
+      "arrays": {
+        "x": {
+          "shape": [
+            53
+          ],
+          "dtype": "float64"
+        },
+        "y": {
+          "shape": [
+            33
+          ],
+          "dtype": "float64"
+        },
+        "z": {
+          "shape": [
+            33
+          ],
+          "dtype": "float64"
+        },
+        "velocity": {
+          "shape": [
+            18,
+            53,
+            33,
+            33,
+            3
+          ],
+          "dtype": "float64"
+        },
+        "frame_ids": {
+          "shape": [
+            18
+          ],
+          "dtype": "int64"
+        },
+        "times": {
+          "shape": [
+            18
+          ],
+          "dtype": "float64"
+        },
+        "absolute_frame_times": {
+          "shape": [
+            18
+          ],
+          "dtype": "float64"
+        }
+      }
+    },
+    {
+      "topic": 3,
+      "file": "03_rfid_near_field.npz",
+      "kind": "simulation",
+      "source": "https://doi.org/10.17863/CAM.13032",
+      "selection": "data.zip, With bar.out, electric near field with magnitude/phase converted to phasors.",
+      "size_bytes": 2554456,
+      "sha256": "6ab2ccf238f057995a4d8af2047b57b972353c7c88716323a463b4b56d57f605",
+      "arrays": {
+        "xyz_m": {
+          "shape": [
+            100000,
+            3
+          ],
+          "dtype": "float32"
+        },
+        "E_V_per_m": {
+          "shape": [
+            100000,
+            3
+          ],
+          "dtype": "complex64"
+        },
+        "frequency_hz": {
+          "shape": [],
+          "dtype": "float64"
+        }
+      }
+    },
+    {
+      "topic": 4,
+      "file": "04_maxwell_analytic.npz",
+      "kind": "analytic",
+      "source": "https://github.com/gkarpeev/maxwell/blob/b88901cc688be82a7de1716ef428026a33e4c7db/README.md",
+      "selection": "Local analytic benchmark in the same normalization, eps_r=4; not a PDEArena extract.",
+      "size_bytes": 511875,
+      "sha256": "1910a4ee8e3e75e4f30e242a003dc29b5d041678c6eb337a70ea737f63df3fbf",
+      "arrays": {
+        "x": {
+          "shape": [
+            24
+          ],
+          "dtype": "float64"
+        },
+        "y": {
+          "shape": [
+            24
+          ],
+          "dtype": "float64"
+        },
+        "z": {
+          "shape": [
+            24
+          ],
+          "dtype": "float64"
+        },
+        "t": {
+          "shape": [
+            40
+          ],
+          "dtype": "float64"
+        },
+        "e": {
+          "shape": [
+            40,
+            24,
+            24,
+            24,
+            3
+          ],
+          "dtype": "float32"
+        },
+        "h": {
+          "shape": [
+            40,
+            24,
+            24,
+            24,
+            3
+          ],
+          "dtype": "float32"
+        },
+        "epsilon_r_reference": {
+          "shape": [],
+          "dtype": "float64"
+        },
+        "sigma": {
+          "shape": [],
+          "dtype": "float64"
+        }
+      }
+    },
+    {
+      "topic": 5,
+      "file": "05_spring.npz",
+      "kind": "measurement",
+      "source": "https://doi.org/10.1126/science.1165893",
+      "selection": "Archive invar_datasets.zip, member real_linear_a_1.txt; author derivatives.",
+      "size_bytes": 18430,
+      "sha256": "cf64e00e737b876593c92c7875fa76d18c7ef9f8b354ed1e3e4df9fff40aaa57",
+      "arrays": {
+        "time": {
+          "shape": [
+            870
+          ],
+          "dtype": "float64"
+        },
+        "q": {
+          "shape": [
+            870
+          ],
+          "dtype": "float64"
+        },
+        "q_t": {
+          "shape": [
+            870
+          ],
+          "dtype": "float64"
+        },
+        "q_tt": {
+          "shape": [
+            870
+          ],
+          "dtype": "float64"
+        }
+      }
+    },
+    {
+      "topic": 6,
+      "file": "06_rlc.npz",
+      "kind": "measurement",
+      "source": "https://github.com/minashkinvladislav/RLC.lab/tree/662dc58f8c86b44a7101105006da92dee021d41c",
+      "selection": "Record impedancepy_Circuit1_EIS_1.z, columns frequency and both impedance components.",
+      "size_bytes": 1685,
+      "sha256": "3aa1347159c5270242d548b2efb30ebed91a5c44527e348cb4555dd51340fce2",
+      "arrays": {
+        "frequency_hz": {
+          "shape": [
+            48
+          ],
+          "dtype": "float64"
+        },
+        "z_re": {
+          "shape": [
+            48
+          ],
+          "dtype": "float64"
+        },
+        "z_im": {
+          "shape": [
+            48
+          ],
+          "dtype": "float64"
+        }
+      }
+    },
+    {
+      "topic": 7,
+      "file": "07_treloar.xlsx",
+      "kind": "measurement",
+      "source": "https://github.com/LivingMatterLab/CANN/blob/a639ea97acfa1064005381645c1a2fda74bcbfcd/GICANN/input/CANNsRUBBERdata.xlsx",
+      "selection": "Pinned workbook from the hyperelasticity lab loader.",
+      "size_bytes": 44310,
+      "sha256": "7d2411b03f9f7939f67c0729289000eba3704b87be3a5ca4f88813a18ec87750",
+      "rows_per_test": {
+        "uniaxial": 14,
+        "equibiaxial": 14,
+        "pure_shear": 14
+      }
+    },
+    {
+      "topic": 8,
+      "file": "08_wave.npz",
+      "kind": "analytic",
+      "source": "https://github.com/VseMeshkov/WavePropagation/blob/b3a232ae339cb9d8ca98d08676c8a2de94e0b4d4/wave_data_loader.py",
+      "selection": "Homogeneous wave formula, locally regenerated on a 24 x 24 x 24 grid.",
+      "size_bytes": 501972,
+      "sha256": "b131c0250bb9d03847a73a65dda995ec40011e7c1ad1d030b028dacf8e84a84d",
+      "arrays": {
+        "t": {
+          "shape": [
+            100
+          ],
+          "dtype": "float64"
+        },
+        "x": {
+          "shape": [
+            24
+          ],
+          "dtype": "float64"
+        },
+        "y": {
+          "shape": [
+            24
+          ],
+          "dtype": "float64"
+        },
+        "z": {
+          "shape": [
+            24
+          ],
+          "dtype": "float64"
+        },
+        "u": {
+          "shape": [
+            100,
+            24,
+            24,
+            24
+          ],
+          "dtype": "float32"
+        },
+        "c_reference": {
+          "shape": [],
+          "dtype": "float64"
+        }
+      }
+    },
+    {
+      "topic": 9,
+      "file": "09_membrane.npz",
+      "kind": "measurement",
+      "source": "https://zenodo.org/records/22344228",
+      "selection": "Archive member data/210406_test2_0Min3_noEpsilon_synchro.txt.",
+      "size_bytes": 2906976,
+      "sha256": "9a46ce90a3b9efcda3476e41d5445f5391aebfae0054c24a9cd6e47a61c51b53",
+      "arrays": {
+        "time_s": {
+          "shape": [
+            80000
+          ],
+          "dtype": "float64"
+        },
+        "channels": {
+          "shape": [
+            80000,
+            9
+          ],
+          "dtype": "float32"
+        }
+      }
+    },
+    {
+      "topic": 10,
+      "file": "10_acoustic_maze.npz",
+      "kind": "simulation",
+      "source": "https://github.com/Chessmatus/navie-stocks-aero/blob/378f53ba643946c77a8ec62c28f0ce7b8c3bc0fe/lab03/data/well_train_0.npz",
+      "selection": "The Well train/chunk_0/sample_0.",
+      "size_bytes": 15086487,
+      "sha256": "3b5c65b558f53d65b4cc11b0078206ba09ab3bd3d992b7335e7383db576a2084",
+      "arrays": {
+        "p": {
+          "shape": [
+            101,
+            256,
+            256
+          ],
+          "dtype": "float32"
+        },
+        "rho": {
+          "shape": [
+            256,
+            256
+          ],
+          "dtype": "float32"
+        },
+        "c": {
+          "shape": [
+            256,
+            256
+          ],
+          "dtype": "float32"
+        },
+        "t": {
+          "shape": [
+            101
+          ],
+          "dtype": "float32"
+        },
+        "exported_x": {
+          "shape": [
+            256
+          ],
+          "dtype": "float32"
+        },
+        "exported_y": {
+          "shape": [
+            256
+          ],
+          "dtype": "float32"
+        }
+      }
+    },
+    {
+      "topic": 11,
+      "file": "11_euler_sample.npz",
+      "kind": "simulation",
+      "source": "https://github.com/Dimundel/euler-quadrants-lab/blob/d43463ac675954ae04ce90121a4490b292011445/data/processed/sources.json",
+      "selection": "Same seven coarsened frames and EOS samples as the historical Lab 1 export.",
+      "size_bytes": 171648,
+      "sha256": "4d1a3e3c99b6a08388f9951b87cacd9e064699c9a9754e53f8f63b8070c704f1",
+      "arrays": {
+        "time": {
+          "shape": [
+            7
+          ],
+          "dtype": "float64"
+        },
+        "source_time": {
+          "shape": [
+            7
+          ],
+          "dtype": "float64"
+        },
+        "frame_indices": {
+          "shape": [
+            7
+          ],
+          "dtype": "int64"
+        },
+        "x": {
+          "shape": [
+            64
+          ],
+          "dtype": "float64"
+        },
+        "y": {
+          "shape": [
+            64
+          ],
+          "dtype": "float64"
+        },
+        "conserved": {
+          "shape": [
+            7,
+            64,
+            64,
+            5
+          ],
+          "dtype": "float64"
+        },
+        "pressure": {
+          "shape": [
+            7,
+            64,
+            64
+          ],
+          "dtype": "float64"
+        },
+        "gamma": {
+          "shape": [],
+          "dtype": "float64"
+        },
+        "eos_train": {
+          "shape": [
+            1000,
+            5
+          ],
+          "dtype": "float64"
+        },
+        "eos_test": {
+          "shape": [
+            1000,
+            5
+          ],
+          "dtype": "float64"
+        },
+        "eos_flat_indices": {
+          "shape": [
+            1000
+          ],
+          "dtype": "int64"
+        }
+      }
+    }
+  ],
+  "auxiliary_rfid_port_record": {
+    "file": "03_rfid_port_measurements.npz",
+    "kind": "measurement",
+    "source": "https://doi.org/10.17863/CAM.13032",
+    "selection": "Measured impedance.mat from Fig. 4, a separate measurement from the FEKO field.",
+    "size_bytes": 115874,
+    "sha256": "9c7cf24e7d66f04aff2f1c2f2cf4be4878267cf396d60b14a1fe8f0e023de306",
+    "arrays": {
+      "S11": {
+        "shape": [
+          1601
+        ],
+        "dtype": "complex128"
+      },
+      "S12": {
+        "shape": [
+          1601
+        ],
+        "dtype": "complex128"
+      },
+      "S21": {
+        "shape": [
+          1601
+        ],
+        "dtype": "complex128"
+      },
+      "S22": {
+        "shape": [
+          1601
+        ],
+        "dtype": "complex128"
+      },
+      "Z0": {
+        "shape": [],
+        "dtype": "uint8"
+      },
+      "Z_load": {
+        "shape": [
+          1601
+        ],
+        "dtype": "complex128"
+      },
+      "frequency": {
+        "shape": [
+          1601
+        ],
+        "dtype": "float64"
+      }
+    }
+  }
+}
